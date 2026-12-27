@@ -1096,12 +1096,15 @@
         const cell = event.target
         const text = event.clipboardData.getData('text')
         const selection = window.getSelection()
-        const range = selection.getRangeAt(0)
-        const rangeStart = range.startOffset
-        const rangeEnd = range.endOffset
+        // A cleared contenteditable cell may contain a placeholder <br> but no text.
+        const content = cell.textContent === '' ? '' : cell.innerText
+        const range = selection.rangeCount ? selection.getRangeAt(0) : null
+        const inCell = content !== '' && range && cell.contains(range.commonAncestorContainer)
+        const rangeStart = inCell ? range.startOffset : content.length
+        const rangeEnd = inCell ? range.endOffset : content.length
 
-        cell.textContent = cell.innerText.slice(0, rangeStart) + text + cell.innerText.slice(rangeEnd)
-        
+        cell.textContent = content.slice(0, rangeStart) + text + content.slice(rangeEnd)
+
         const newRange = document.createRange()
         const textNode = cell.childNodes[0]
         if (textNode !== undefined) {
